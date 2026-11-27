@@ -60,6 +60,11 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
     setPct("");
   }
 
+  async function stopCharging() {
+    if (!window.confirm(`Stop charging for ${s.charger.code}?`)) return;
+    await api(`/api/sessions/${s.id}/stop`);
+  }
+
   async function sendWa(asIssue = false) {
     const text = msg.trim();
     if (!text) {
@@ -225,24 +230,31 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
         <>
           {!paused && (
             <div className="mt-2 border-t border-black/15 pt-2">
-              <div className="flex gap-1.5">
+              <div className="flex w-full items-center gap-2">
                 <input
                   type="number"
                   min={0}
                   max={100}
                   inputMode="numeric"
                   placeholder="Type %"
-                  className="h-10 w-full border border-[#8A8A8A] bg-white px-2.5 font-bold text-[#0A9D00]"
+                  className="h-10 w-1/3 border border-gray-300 bg-white px-2.5 py-2 text-sm font-bold text-[#0A9D00] focus:outline-none"
                   value={pct}
                   onChange={(e) => setPct(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && updatePct()}
                 />
                 <button
                   type="button"
-                  className="h-10 shrink-0 bg-[#0A9D00] px-3.5 font-display text-[13px] font-bold uppercase text-white"
+                  className="h-10 w-1/3 bg-[#008A00] px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#007000]"
                   onClick={updatePct}
                 >
                   Enter
+                </button>
+                <button
+                  type="button"
+                  className="h-10 w-1/3 border-2 border-[#8E0000] bg-[#D91E18] px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#B71C1C]"
+                  onClick={stopCharging}
+                >
+                  Stop
                 </button>
               </div>
             </div>
