@@ -91,7 +91,7 @@ export async function GET(req: Request) {
   scopedSessions.forEach((s) => {
     visitByCustomer.set(s.customerId, (visitByCustomer.get(s.customerId) || 0) + 1);
   });
-  const repeatCustomers = [...visitByCustomer.values()].filter((n) => n > 1).length;
+  const repeatCustomers = Array.from(visitByCustomer.values()).filter((n) => n > 1).length;
 
   const stationBreakdown = stations.map((st) => {
     const stSessions = allSessions.filter((s) => s.charger.stationId === st.id);
@@ -105,7 +105,7 @@ export async function GET(req: Request) {
       totalChargers: st.chargers.length,
       totalVisits: stSessions.length,
       uniqueCustomers: cu.size,
-      repeatCustomers: [...cu.values()].filter((n) => n > 1).length,
+      repeatCustomers: Array.from(cu.values()).filter((n) => n > 1).length,
     };
   });
 
