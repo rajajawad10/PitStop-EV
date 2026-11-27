@@ -34,6 +34,7 @@ export async function POST(
   const now = new Date();
   const history: PctPoint[] = [{ pct, timestamp: now.toISOString() }];
 
+  const opId = auth!.user.id;
   const updated = await prisma.chargingSession.update({
     where: { id: params.id },
     data: {
@@ -42,6 +43,8 @@ export async function POST(
       initialPct: pct,
       pctHistory: history,
       startedAt: now,
+      startedById: opId,
+      lastHandledById: opId,
     },
     include: sessionInclude,
   });

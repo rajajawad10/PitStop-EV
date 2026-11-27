@@ -92,6 +92,7 @@ export async function POST(req: Request) {
     }
 
     const now = new Date();
+    const opId = session!.user.id;
     const created = await prisma.chargingSession.create({
       data: {
         customerId: customer.id,
@@ -101,6 +102,8 @@ export async function POST(req: Request) {
         initialPct: pct,
         pctHistory: [{ pct, timestamp: now.toISOString() }],
         startedAt: now,
+        startedById: opId,
+        lastHandledById: opId,
       },
       include: sessionInclude,
     });

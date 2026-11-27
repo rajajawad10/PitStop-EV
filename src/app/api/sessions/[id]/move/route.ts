@@ -75,12 +75,15 @@ export async function POST(
   const clearPause =
     existing.status !== "PENDING" && existing.pausedReason !== "CAR_ISSUE";
 
+  const opId = auth!.user.id;
   const updated = await prisma.chargingSession.update({
     where: { id: params.id },
     data: {
       chargerId: target.id,
       status: clearPause && existing.status === "PAUSED" ? "ACTIVE" : existing.status,
       pausedReason: clearPause ? "NONE" : existing.pausedReason,
+      lastHandledById: opId,
+      startedById: existing.startedById || opId,
       messages:
         existing.status !== "PENDING"
           ? {

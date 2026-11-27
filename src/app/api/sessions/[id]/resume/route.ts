@@ -32,11 +32,14 @@ export async function POST(
       pct: existing.currentPct,
     });
 
+  const opId = auth!.user.id;
   const updated = await prisma.chargingSession.update({
     where: { id: params.id },
     data: {
       status: "ACTIVE",
       pausedReason: "NONE",
+      lastHandledById: opId,
+      startedById: existing.startedById || opId,
       messages: {
         create: { sender: "OPERATOR", type: "RESUME", text },
       },

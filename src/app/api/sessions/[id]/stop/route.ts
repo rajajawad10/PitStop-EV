@@ -24,6 +24,7 @@ export async function POST(
 
   const text = `Pitstop EV Club: Charging has been stopped at ${existing.currentPct}%. Thank you for using our services!`;
 
+  const opId = auth!.user.id;
   const updated = await prisma.$transaction(async (tx) => {
     const session = await tx.chargingSession.update({
       where: { id: params.id },
@@ -32,6 +33,9 @@ export async function POST(
         isStopped: true,
         pausedReason: "NONE",
         endedAt: new Date(),
+        closedById: opId,
+        lastHandledById: opId,
+        startedById: existing.startedById || opId,
         messages: {
           create: {
             sender: "OPERATOR",

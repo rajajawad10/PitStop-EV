@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { CountryCodePicker } from "@/components/CountryCodePicker";
 import { OperatorQrModal } from "@/components/qr/OperatorQrModal";
 import { SessionCard } from "./SessionCard";
+import { OperatorHistory } from "./OperatorHistory";
 import { getSocket } from "@/lib/socket-client";
 import { CARS } from "@/lib/constants";
 import type { SessionDTO } from "@/lib/types";
@@ -34,6 +35,7 @@ export function OperatorDashboard() {
   const [error, setError] = useState("");
   const [walkOpen, setWalkOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [tab, setTab] = useState<"live" | "history">("live");
 
   const load = useCallback(async () => {
     const [sRes, cRes] = await Promise.all([
@@ -133,18 +135,49 @@ export function OperatorDashboard() {
   return (
     <div className="mx-auto max-w-[1240px] p-[18px]">
       <Navbar hideTag />
-      <div className="mb-3 flex justify-end">
-        <button
-          type="button"
-          className="inline-flex h-10 items-center gap-2 border border-[var(--accent)] bg-transparent px-3 font-display text-xs font-bold uppercase tracking-wide text-[var(--accent)]"
-          onClick={() => setQrOpen(true)}
-        >
-          <QrCode size={16} /> Charger QRs
-        </button>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => setTab("live")}
+            className={`h-10 border px-4 font-display text-xs font-bold uppercase tracking-wide ${
+              tab === "live"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on)]"
+                : "border-[var(--line)] bg-transparent text-[var(--muted)]"
+            }`}
+          >
+            Live
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("history")}
+            className={`h-10 border px-4 font-display text-xs font-bold uppercase tracking-wide ${
+              tab === "history"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on)]"
+                : "border-[var(--line)] bg-transparent text-[var(--muted)]"
+            }`}
+          >
+            History
+          </button>
+        </div>
+        {tab === "live" && (
+          <button
+            type="button"
+            className="inline-flex h-10 items-center gap-2 border border-[var(--accent)] bg-transparent px-3 font-display text-xs font-bold uppercase tracking-wide text-[var(--accent)]"
+            onClick={() => setQrOpen(true)}
+          >
+            <QrCode size={16} /> Charger QRs
+          </button>
+        )}
       </div>
       {qrOpen && (
         <OperatorQrModal chargers={chargers} onClose={() => setQrOpen(false)} />
       )}
+
+      {tab === "history" ? (
+        <OperatorHistory />
+      ) : (
+      <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(215px,1fr))] gap-3">
         {sessions.length === 0 && (
           <div className="col-span-full text-[var(--muted)]">
@@ -251,6 +284,8 @@ export function OperatorDashboard() {
           Start charging
         </button>
       </details>
+      </>
+      )}
     </div>
   );
 }

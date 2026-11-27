@@ -35,11 +35,13 @@ export async function POST(
     return NextResponse.json({ error: "Session not available." }, { status: 400 });
   }
 
+  let opId: string | undefined;
   if (sender === "OPERATOR") {
     const auth = await getServerSession(authOptions);
     if (!requireRole(auth?.user?.role, ["OPERATOR", "ADMIN", "STATION_OWNER"])) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    opId = auth!.user.id;
   } else {
     // Car owner: accept device token OR public session link (cuid capability URL)
     const token = req.headers.get("x-device-token") || body.deviceToken;
@@ -49,7 +51,6 @@ export async function POST(
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     }
-    // No token: still allowed when they open /car/[sessionId] QR link
   }
 
   const updated = await prisma.chargingSession.update({
@@ -58,6 +59,12 @@ export async function POST(
       status: asIssue && sender === "OPERATOR" ? "PAUSED" : existing.status,
       pausedReason:
         asIssue && sender === "OPERATOR" ? "TECH_ISSUE" : existing.pausedReason,
+      ...(opId
+        ? {
+            lastHandledById: opId,
+            startedById: existing.startedById || opId,
+          }
+        : {}),
       messages: {
         create: {
           sender,

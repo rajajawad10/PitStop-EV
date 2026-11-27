@@ -42,6 +42,7 @@ export async function POST(
   const history = [...((existing.pctHistory as PctPoint[]) || []), { pct, timestamp: now.toISOString() }];
   const isFull = pct >= 100;
 
+  const opId = auth!.user.id;
   const updated = await prisma.chargingSession.update({
     where: { id: params.id },
     data: {
@@ -49,6 +50,8 @@ export async function POST(
       pctHistory: history,
       status: isFull ? "FULL" : existing.status,
       pausedReason: isFull ? "NONE" : existing.pausedReason,
+      lastHandledById: opId,
+      startedById: existing.startedById || opId,
       messages: isFull
         ? {
             create: {

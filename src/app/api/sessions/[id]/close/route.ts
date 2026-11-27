@@ -20,10 +20,17 @@ export async function POST(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const opId = auth!.user.id;
   await prisma.$transaction([
     prisma.chargingSession.update({
       where: { id: params.id },
-      data: { status: "CLOSED", endedAt: new Date() },
+      data: {
+        status: "CLOSED",
+        endedAt: new Date(),
+        closedById: opId,
+        lastHandledById: opId,
+        startedById: existing.startedById || opId,
+      },
     }),
     prisma.charger.update({
       where: { id: existing.chargerId },

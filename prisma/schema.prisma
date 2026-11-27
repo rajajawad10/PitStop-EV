@@ -87,26 +87,38 @@ model Customer {
 }
 
 model ChargingSession {
-  id           String           @id @default(cuid())
-  customerId   String
-  customer     Customer         @relation(fields: [customerId], references: [id])
-  chargerId    String
-  charger      Charger          @relation(fields: [chargerId], references: [id])
-  status       SessionStatus    @default(PENDING)
-  isStopped    Boolean          @default(false)
-  currentPct   Int              @default(0)
-  initialPct   Int              @default(0)
-  pctHistory   Json             @default("[]")
-  pausedReason PausedReason     @default(NONE)
-  deviceToken  String?
-  startedAt    DateTime?
-  endedAt      DateTime?
-  updatedAt    DateTime         @updatedAt
-  createdAt    DateTime         @default(now())
-  messages     SessionMessage[]
+  id              String           @id @default(cuid())
+  customerId      String
+  customer        Customer         @relation(fields: [customerId], references: [id])
+  chargerId       String
+  charger         Charger          @relation(fields: [chargerId], references: [id])
+  status          SessionStatus    @default(PENDING)
+  isStopped       Boolean          @default(false)
+  currentPct      Int              @default(0)
+  initialPct      Int              @default(0)
+  pctHistory      Json             @default("[]")
+  pausedReason    PausedReason     @default(NONE)
+  deviceToken     String?
+  /// Operator who started / first handled the session
+  startedById     String?
+  startedBy       User?            @relation("SessionStartedBy", fields: [startedById], references: [id])
+  /// Last operator who updated % / messages / move / resume
+  lastHandledById String?
+  lastHandledBy   User?            @relation("SessionLastHandledBy", fields: [lastHandledById], references: [id])
+  /// Operator who stopped or closed the session
+  closedById      String?
+  closedBy        User?            @relation("SessionClosedBy", fields: [closedById], references: [id])
+  startedAt       DateTime?
+  endedAt         DateTime?
+  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime         @default(now())
+  messages        SessionMessage[]
 
   @@index([status])
   @@index([deviceToken])
+  @@index([startedById])
+  @@index([closedById])
+  @@index([endedAt])
 }
 
 model SessionMessage {
@@ -122,13 +134,16 @@ model SessionMessage {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String    @unique
-  passwordHash  String
-  role          UserRole
-  stationId     String?
-  station       Station?  @relation("StationStaff", fields: [stationId], references: [id])
-  ownedStations Station[] @relation("StationOwner")
-  createdAt     DateTime  @default(now())
+  id                 String            @id @default(cuid())
+  name               String
+  email              String            @unique
+  passwordHash       String
+  role               UserRole
+  stationId          String?
+  station            Station?          @relation("StationStaff", fields: [stationId], references: [id])
+  ownedStations      Station[]         @relation("StationOwner")
+  sessionsStarted    ChargingSession[] @relation("SessionStartedBy")
+  sessionsHandled    ChargingSession[] @relation("SessionLastHandledBy")
+  sessionsClosed     ChargingSession[] @relation("SessionClosedBy")
+  createdAt          DateTime          @default(now())
 }
