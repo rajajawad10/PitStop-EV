@@ -3,25 +3,174 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --text: #111111;
+  --muted: #555555;
+  --line: #d9d9d9;
+  --accent: #0a9d00;
+  --on: #ffffff;
+  --danger: #e5001f;
+  --warning: #ff8a00;
+  --input-bg: #ffffff;
+  --input-border: #bbbbbb;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.dark {
+  --bg: #050505;
+  --card: #0c0f0c;
+  --text: #f2f5f2;
+  --muted: #8fa08f;
+  --line: #1e2b1e;
+  --accent: #39ff14;
+  --on: #031003;
+  --danger: #ff5c7a;
+  --warning: #ffb020;
+  --input-bg: #070907;
+  --input-border: #243324;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+html.dark body {
+  background:
+    radial-gradient(ellipse at top, rgba(57, 255, 20, 0.14), transparent 55%)
+      no-repeat,
+    var(--bg);
+}
+
+.font-display {
+  font-family: var(--font-orbitron), "Segoe UI", system-ui, sans-serif;
+}
+
+.flag-bar {
+  height: 10px;
+  margin: 14px 0 10px;
+  border-radius: 2px;
+  background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+}
+
+html.dark .flag-bar {
+  background: repeating-conic-gradient(#f2f5f2 0 25%, #050505 0 50%) 0 0 /
+    10px 10px;
+}
+
+.btn-primary {
+  @apply font-display h-12 w-full rounded-none border-0 text-sm font-bold uppercase tracking-wider;
+  background: var(--accent);
+  color: var(--on);
+}
+
+html.dark .btn-primary {
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.45);
+}
+
+.btn-ghost {
+  @apply font-display h-11 w-full rounded-none border bg-transparent text-sm font-bold uppercase tracking-wider;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.input-field {
+  @apply h-12 w-full rounded-none px-3.5 text-base outline-none;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+}
+
+.input-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(10, 157, 0, 0.25);
+}
+
+html.dark .input-field:focus {
+  box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.25);
+}
+
+.card-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card-glow {
+  border-color: var(--accent);
+}
+
+html.dark .card-glow {
+  border-color: rgba(57, 255, 20, 0.6);
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.18);
+}
+
+@keyframes blinkred {
+  0%,
+  100% {
+    background: #ffe9ec;
+    box-shadow: 0 0 0 0 rgba(229, 0, 31, 0);
   }
+  50% {
+    background: #ff8a9a;
+    box-shadow: 0 0 16px 4px rgba(229, 0, 31, 0.75);
+  }
+}
+
+.blink-red {
+  animation: blinkred 0.9s ease-in-out infinite;
+}
+
+.sc-card {
+  border-radius: 0;
+  border-width: 3px;
+  border-style: solid;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.sc-card.st-grey {
+  --sc: #555;
+  background: #efefef;
+  border-color: #8a8a8a;
+  color: #111;
+}
+
+.sc-card.st-orange {
+  --sc: #c25e00;
+  background: #fff1e0;
+  border-color: #ff8a00;
+  color: #111;
+}
+
+.sc-card.st-red {
+  --sc: #e5001f;
+  background: #ffe9ec;
+  border-color: #e5001f;
+  color: #111;
+}
+
+.sc-card.st-green {
+  --sc: #0a9d00;
+  background: #e8f7e8;
+  border-color: #0a9d00;
+  color: #111;
+}
+
+.progress-arc {
+  transition: stroke-dashoffset 0.8s ease, stroke 0.3s;
 }
