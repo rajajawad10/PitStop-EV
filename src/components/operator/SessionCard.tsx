@@ -184,46 +184,39 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
       )}
 
       {full && (
-        <>
-          <div className="mt-2 border-t border-black/15 pt-2">
-            <div className="text-[#555]">Car is full. Send the car owner a WhatsApp message.</div>
-            <a
-              className="mt-2 block bg-[#0A9D00] px-2 py-2.5 text-center font-display text-xs font-bold uppercase tracking-wide text-white no-underline"
-              href={waLink(s.customer.phone, fullWa)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Send WhatsApp to the car owner
-            </a>
-          </div>
-          <div className="mt-2 border-t border-black/15 pt-2">
-            <div className="mb-2 text-xs uppercase tracking-wide text-[#555]">
-              Message to the car owner
-            </div>
-            <textarea
-              className="min-h-[56px] w-full border border-[#bbb] bg-white p-2.5 text-xs text-[#111]"
-              placeholder="Type your own message here"
-              value={msg}
-              onChange={(e) => setMsg(e.target.value)}
-            />
-            <button
-              type="button"
-              className="mt-1.5 h-10 w-full bg-[#0A9D00] font-display text-[13px] font-bold uppercase text-white"
-              onClick={() => sendWa(false)}
-            >
-              Send WhatsApp message
-            </button>
-          </div>
-          <div className="mt-2 border-t border-black/15 pt-2">
-            <button
-              type="button"
-              className="h-10 w-full border border-[#111] bg-transparent font-display text-[13px] font-bold uppercase text-[#111]"
-              onClick={() => api(`/api/sessions/${s.id}/close`)}
-            >
-              Car has left: close
-            </button>
-          </div>
-        </>
+        <div className="mt-3 flex flex-col gap-2.5 border-t border-gray-200 pt-3">
+          <textarea
+            rows={3}
+            value={msg}
+            onChange={(e) => setMsg(e.target.value)}
+            placeholder="Type your own message here"
+            className="w-full border border-gray-300 bg-white p-2.5 text-sm text-gray-800 focus:border-green-600 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              const text = msg.trim() || fullWa;
+              const data = await api(`/api/sessions/${s.id}/message`, {
+                text,
+                asIssue: false,
+              });
+              if (data) {
+                window.open(waLink(s.customer.phone, text), "_blank");
+                setMsg("");
+              }
+            }}
+            className="w-full bg-[#008A00] px-3 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#007000]"
+          >
+            Send WhatsApp message
+          </button>
+          <button
+            type="button"
+            onClick={() => api(`/api/sessions/${s.id}/close`)}
+            className="w-full border border-gray-800 bg-transparent px-3 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-gray-900 transition-colors hover:bg-gray-100"
+          >
+            Car has left: close
+          </button>
+        </div>
       )}
 
       {!wait && !full && (
