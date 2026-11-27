@@ -230,31 +230,44 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
         <>
           {!paused && (
             <div className="mt-2 border-t border-black/15 pt-2">
-              <div className="flex w-full items-center gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  inputMode="numeric"
-                  placeholder="Type %"
-                  className="h-10 w-1/3 border border-gray-300 bg-white px-2.5 py-2 text-sm font-bold text-[#0A9D00] focus:outline-none"
-                  value={pct}
-                  onChange={(e) => setPct(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && updatePct()}
-                />
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="flex flex-1 flex-col gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    inputMode="numeric"
+                    placeholder="Type %"
+                    className="w-full border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-[#0A9D00] focus:outline-none"
+                    value={pct}
+                    onChange={(e) => setPct(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && updatePct()}
+                  />
+                  <button
+                    type="button"
+                    className="w-full bg-[#008A00] px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white hover:bg-[#007000]"
+                    onClick={updatePct}
+                  >
+                    Enter
+                  </button>
+                </div>
                 <button
                   type="button"
-                  className="h-10 w-1/3 bg-[#008A00] px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#007000]"
-                  onClick={updatePct}
-                >
-                  Enter
-                </button>
-                <button
-                  type="button"
-                  className="h-10 w-1/3 border-2 border-[#8E0000] bg-[#D91E18] px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#B71C1C]"
                   onClick={stopCharging}
+                  aria-label="Emergency Stop"
+                  className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#1c1c1c] p-1.5 shadow-[0_6px_12px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
                 >
-                  Stop
+                  <span
+                    className="flex h-full w-full items-center justify-center rounded-full font-sans text-sm font-extrabold tracking-wider text-white shadow-inner"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 35% 25%, #ff6b6b 0%, #e51c1c 45%, #9e0000 100%)",
+                      boxShadow:
+                        "inset 0 3px 6px rgba(255,255,255,0.6), inset 0 -4px 8px rgba(0,0,0,0.5)",
+                    }}
+                  >
+                    STOP
+                  </span>
                 </button>
               </div>
             </div>
