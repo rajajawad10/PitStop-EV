@@ -185,12 +185,15 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
 
       {full && (
         <div className="mt-3 flex flex-col gap-2.5 border-t border-gray-200 pt-3">
+          <label className="text-xs font-medium uppercase tracking-wider text-gray-500">
+            Message to the car owner
+          </label>
           <textarea
             rows={3}
             value={msg}
             onChange={(e) => setMsg(e.target.value)}
             placeholder="Type your own message here"
-            className="w-full border border-gray-300 bg-white p-2.5 text-sm text-gray-800 focus:border-green-600 focus:outline-none"
+            className="w-full border border-green-600 bg-white p-2.5 text-sm text-gray-800 focus:outline-none"
           />
           <button
             type="button"
