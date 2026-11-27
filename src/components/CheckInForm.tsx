@@ -84,7 +84,7 @@ export function CheckInForm({
                 s &&
                 ["PENDING", "ACTIVE", "PAUSED", "FULL"].includes(s.status)
               ) {
-                router.replace(`/session/${s.id}`);
+                router.replace(`/car/${s.id}`);
                 return;
               }
               prefillMe();
@@ -174,7 +174,7 @@ export function CheckInForm({
           charger: chargerCode,
         })
       );
-      router.push(`/session/${data.session.id}`);
+      router.push(`/car/${data.session.id}`);
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);

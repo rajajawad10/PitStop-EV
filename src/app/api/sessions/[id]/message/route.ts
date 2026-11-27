@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { serializeSession, sessionInclude } from "@/lib/session-dto";
 import { emitSessionEvent } from "@/lib/socket-server";
 import { verifyDeviceToken } from "@/lib/session-token";
+import { OPEN_STATUSES } from "@/lib/constants";
 
 export async function POST(
   req: Request,
@@ -17,9 +18,21 @@ export async function POST(
 
   if (!text) {
     return NextResponse.json(
-      { error: "Type a message for the car owner first." },
+      { error: "Type a message first." },
       { status: 400 }
     );
+  }
+
+  const existing = await prisma.chargingSession.findUnique({
+    where: { id: params.id },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Session not found." }, { status: 404 });
+  }
+
+  const isOpen = (OPEN_STATUSES as readonly string[]).includes(existing.status);
+  if (!isOpen && !(existing.status === "CLOSED" && existing.isStopped)) {
+    return NextResponse.json({ error: "Session not available." }, { status: 400 });
   }
 
   if (sender === "OPERATOR") {
@@ -28,18 +41,15 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   } else {
+    // Car owner: accept device token OR public session link (cuid capability URL)
     const token = req.headers.get("x-device-token") || body.deviceToken;
-    const payload = token ? await verifyDeviceToken(token) : null;
-    if (!payload || payload.sessionId !== params.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (token) {
+      const payload = await verifyDeviceToken(token);
+      if (!payload || payload.sessionId !== params.id) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
     }
-  }
-
-  const existing = await prisma.chargingSession.findUnique({
-    where: { id: params.id },
-  });
-  if (!existing || existing.status === "CLOSED") {
-    return NextResponse.json({ error: "Session not available." }, { status: 400 });
+    // No token: still allowed when they open /car/[sessionId] QR link
   }
 
   const updated = await prisma.chargingSession.update({

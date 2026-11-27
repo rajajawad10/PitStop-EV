@@ -1,5 +1,6 @@
-import { SessionLive } from "@/components/SessionLive";
+import { redirect } from "next/navigation";
 
+/** Legacy route — car owners now use /car/[id]. */
 export default function SessionPage({ params }: { params: { id: string } }) {
-  return <SessionLive sessionId={params.id} />;
+  redirect(`/car/${params.id}`);
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { ago, waLink, waTemplate } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { ago, waTemplate } from "@/lib/utils";
+import { carOwnerUrl } from "@/lib/car-url";
+import { qrDataUrl } from "@/lib/qr";
 import type { SessionDTO } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -11,19 +13,36 @@ type Props = {
   onRefresh: () => void;
 };
 
+function stripPrefix(text: string) {
+  const P = "Pitstop EV Club:";
+  const t = text.trim();
+  return t.startsWith(P) ? t.slice(P.length).trim() : t;
+}
+
 export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
   const [pct, setPct] = useState("");
   const [msg, setMsg] = useState("");
   const [moveTo, setMoveTo] = useState("");
   const [customCharger, setCustomCharger] = useState("");
   const [err, setErr] = useState("");
+  const [qrSrc, setQrSrc] = useState("");
+  const [showQr, setShowQr] = useState(false);
 
   const wait = s.status === "PENDING";
   const full = s.status === "FULL";
   const paused = s.status === "PAUSED";
   const cls = wait ? "st-grey" : full ? "st-green" : paused ? "st-red" : "st-orange";
-  const lastReply = [...s.messages].reverse().find((m) => m.sender === "CUSTOMER");
-  const lastOp = [...s.messages].reverse().find((m) => m.sender === "OPERATOR");
+  const carUrl = carOwnerUrl(s.id);
+
+  useEffect(() => {
+    let cancelled = false;
+    qrDataUrl(carUrl, { width: 220, margin: 1 }).then((url) => {
+      if (!cancelled) setQrSrc(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [carUrl]);
 
   async function api(path: string, body?: unknown) {
     setErr("");
@@ -65,17 +84,14 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
     await api(`/api/sessions/${s.id}/stop`);
   }
 
-  async function sendWa(asIssue = false) {
-    const text = msg.trim();
+  async function sendInApp(asIssue = false, fallbackText?: string) {
+    const text = msg.trim() || fallbackText || "";
     if (!text) {
       setErr("Type a message for the car owner first.");
       return;
     }
     const data = await api(`/api/sessions/${s.id}/message`, { text, asIssue });
-    if (data) {
-      window.open(waLink(s.customer.phone, text), "_blank");
-      setMsg("");
-    }
+    if (data) setMsg("");
   }
 
   async function resume() {
@@ -87,10 +103,7 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
         pct: s.currentPct,
       });
     const data = await api(`/api/sessions/${s.id}/resume`, { text });
-    if (data) {
-      window.open(waLink(s.customer.phone, data.waText || text), "_blank");
-      setMsg("");
-    }
+    if (data) setMsg("");
   }
 
   async function move() {
@@ -102,15 +115,14 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
     await api(`/api/sessions/${s.id}/move`, { chargerCode: code });
   }
 
-  const fullWa =
-    lastOp?.type === "FULL"
-      ? lastOp.text
-      : waTemplate("full", {
-          name: s.customer.name,
-          model: s.customer.carModel,
-          charger: s.charger.code,
-          pct: s.currentPct,
-        });
+  const fullDefault = waTemplate("full", {
+    name: s.customer.name,
+    model: s.customer.carModel,
+    charger: s.charger.code,
+    pct: s.currentPct,
+  });
+
+  const recentMessages = s.messages.slice(-4);
 
   return (
     <div className={cn("sc-card", cls, paused && "blink-red")} data-id={s.id}>
@@ -125,13 +137,50 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
         {s.customer.phone}
       </div>
 
-      {lastReply && (
-        <div className="my-1.5 border border-[var(--sc)] bg-white px-2 py-1.5 text-[13px] font-semibold text-[#111]">
-          <span className="font-bold text-[#0A9D00]">Car owner:</span>{" "}
-          <b>{lastReply.text}</b>
-          <div className="mt-0.5 text-[11px] font-normal text-[#555]">
-            {ago(lastReply.createdAt)}
+      {!wait && (
+        <div className="mt-2 flex items-start gap-2">
+          <button
+            type="button"
+            className="border border-[#111] bg-white px-2 py-1 text-[11px] font-bold uppercase text-[#111]"
+            onClick={() => setShowQr((v) => !v)}
+          >
+            {showQr ? "Hide owner QR" : "Owner QR"}
+          </button>
+          <a
+            href={carUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-[#0A9D00] underline"
+          >
+            Open car owner page
+          </a>
+        </div>
+      )}
+      {showQr && qrSrc && (
+        <div className="mt-2 border-2 border-[#111] bg-white p-2 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrSrc} alt="Car owner QR" className="mx-auto h-[140px] w-[140px]" />
+          <div className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#111]">
+            Scan for live status &amp; chat
           </div>
+        </div>
+      )}
+
+      {recentMessages.length > 0 && (
+        <div className="my-2 max-h-[120px] space-y-1.5 overflow-y-auto border border-black/15 bg-white p-1.5">
+          {recentMessages.map((m) => (
+            <div key={m.id} className="border border-[var(--sc)] px-2 py-1 text-[12px] text-[#111]">
+              <span
+                className={`font-bold ${
+                  m.sender === "CUSTOMER" ? "text-[#0A9D00]" : "text-[#555]"
+                }`}
+              >
+                {m.sender === "CUSTOMER" ? "Car owner:" : "You:"}
+              </span>{" "}
+              <b>{stripPrefix(m.text)}</b>
+              <div className="text-[10px] font-normal text-[#555]">{ago(m.createdAt)}</div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -197,17 +246,7 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
           />
           <button
             type="button"
-            onClick={async () => {
-              const text = msg.trim() || fullWa;
-              const data = await api(`/api/sessions/${s.id}/message`, {
-                text,
-                asIssue: false,
-              });
-              if (data) {
-                window.open(waLink(s.customer.phone, text), "_blank");
-                setMsg("");
-              }
-            }}
+            onClick={() => sendInApp(false, fullDefault)}
             className="w-full bg-[#008A00] px-3 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#007000]"
           >
             Send WhatsApp message
@@ -281,15 +320,15 @@ export function SessionCard({ session: s, freeChargers, onRefresh }: Props) {
             <button
               type="button"
               className="mt-1.5 h-10 w-full bg-[#0A9D00] font-display text-[13px] font-bold uppercase text-white"
-              onClick={() => sendWa(false)}
+              onClick={() => sendInApp(false)}
             >
-              Send WhatsApp to the car owner
+              Send WhatsApp message
             </button>
             {!paused && (
               <button
                 type="button"
                 className="mt-1.5 h-10 w-full border border-[#E5001F] bg-transparent font-display text-[13px] font-bold uppercase text-[#E5001F]"
-                onClick={() => sendWa(true)}
+                onClick={() => sendInApp(true)}
               >
                 Report issue
               </button>

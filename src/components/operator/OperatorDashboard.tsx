@@ -74,12 +74,15 @@ export function OperatorDashboard() {
     socket.on("session:message", refresh);
     socket.on("session:moved", refresh);
     socket.on("session:closed", refresh);
+    // Fast polling fallback (Vercel has no persistent Socket.io)
+    const poll = setInterval(refresh, 2500);
     return () => {
       socket.off("session:created", refresh);
       socket.off("session:updated", refresh);
       socket.off("session:message", refresh);
       socket.off("session:moved", refresh);
       socket.off("session:closed", refresh);
+      clearInterval(poll);
     };
   }, [status, auth, load, router]);
 

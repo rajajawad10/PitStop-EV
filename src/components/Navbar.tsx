@@ -8,7 +8,7 @@ import { useTheme } from "./ThemeProvider";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/check-in", label: "Car owner", match: ["/", "/check-in", "/session", "/c"] },
+  { href: "/check-in", label: "Car owner", match: ["/", "/check-in", "/session", "/car", "/c"] },
   { href: "/operator", label: "Operator", match: ["/operator"] },
   { href: "/owner", label: "Station owner", match: ["/owner"] },
   { href: "/admin", label: "Admin", match: ["/admin"] },

@@ -47,7 +47,7 @@ export function ScanRouter({ rawCode }: { rawCode: string }) {
             if (res.ok) {
               const s = await res.json();
               if (["PENDING", "ACTIVE", "PAUSED", "FULL"].includes(s.status)) {
-                router.replace(`/session/${s.id}`);
+                router.replace(`/car/${s.id}`);
                 return;
               }
             }
