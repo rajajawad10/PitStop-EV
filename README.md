@@ -59,9 +59,9 @@ npm run start:win
 
 | Role           | Email                 | Password     |
 |----------------|-----------------------|--------------|
-| Operator       | operator@pitstop.ev   | password123  |
-| Station owner  | owner@pitstop.ev      | password123  |
-| Admin          | admin@pitstop.ev      | password123  |
+| Operator       | operator@pitstop.ev   | PitstopEV!2026  |
+| Station owner  | owner@pitstop.ev      | PitstopEV!2026  |
+| Admin          | admin@pitstop.ev      | PitstopEV!2026  |
 
 ## QR / Car owner entry
 

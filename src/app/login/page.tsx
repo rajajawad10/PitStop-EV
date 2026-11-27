@@ -11,7 +11,7 @@ function LoginForm() {
   const params = useSearchParams();
   const callbackUrl = params.get("callbackUrl") || "/operator";
   const [email, setEmail] = useState("operator@pitstop.ev");
-  const [password, setPassword] = useState("password123");
+  const [password, setPassword] = useState("PitstopEV!2026");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -39,7 +39,7 @@ function LoginForm() {
         <h2 className="font-display mb-1 text-lg tracking-wide">Staff login</h2>
         <p className="mb-3 text-[13px] text-[var(--muted)]">
           Operators, station owners, and admins sign in here. Demo password:{" "}
-          <b>password123</b>
+          <b>PitstopEV!2026</b>
         </p>
         <label className="mb-1.5 block text-[13px] text-[var(--muted)]">Email</label>
         <input

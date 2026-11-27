@@ -11,7 +11,7 @@ async function main() {
   await prisma.station.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = await bcrypt.hash("password123", 10);
+  const passwordHash = await bcrypt.hash("PitstopEV!2026", 10);
 
   const admin = await prisma.user.create({
     data: {
@@ -251,7 +251,7 @@ async function main() {
   });
 
   console.log("Seed complete.");
-  console.log("Accounts (password: password123):");
+  console.log("Accounts (password: PitstopEV!2026):");
   console.log("  admin@pitstop.ev");
   console.log("  owner@pitstop.ev");
   console.log("  operator@pitstop.ev");
