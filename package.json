@@ -2,6 +2,9 @@
   "name": "pitstop-ev",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "dev": "tsx server.ts",
     "dev:next": "next dev",
