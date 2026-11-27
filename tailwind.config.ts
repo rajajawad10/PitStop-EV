@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ["var(--font-orbitron)", "Segoe UI", "system-ui", "sans-serif"],
+        display: ["Orbitron", "Segoe UI", "system-ui", "sans-serif"],
       },
       colors: {
         pit: {

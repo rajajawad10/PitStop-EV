@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --font-orbitron: "Orbitron", "Segoe UI", system-ui, sans-serif;
   --bg: #ffffff;
   --card: #ffffff;
   --text: #111111;

@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Orbitron } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { RegisterSW } from "@/components/RegisterSW";
 import "./globals.css";
-
-const orbitron = Orbitron({
-  subsets: ["latin"],
-  weight: ["500", "700", "900"],
-  variable: "--font-orbitron",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Pitstop EV Club",
@@ -47,7 +39,19 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="light" suppressHydrationWarning>
-      <body className={`${orbitron.variable} antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased">
         <Providers>
           <RegisterSW />
           {children}
